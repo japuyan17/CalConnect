@@ -1,0 +1,85 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verified() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.verified == true
+        && request.auth.token.schoolId is string;
+    }
+
+    function mySchool() {
+      return request.auth.token.schoolId;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function onlyChanges(allowed) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowed);
+    }
+
+    match /schools/{schoolId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /subjects/{subjectId} {
+      allow read: if verified() && resource.data.schoolIds.hasAny([mySchool(), '*']);
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, delete: if false;
+      allow update: if isOwner(uid)
+        && onlyChanges(['displayName', 'bio', 'questionnaire', 'availability', 'wantsToTutor', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 60
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 500
+        && request.resource.data.availability.size() <= 112;
+    }
+
+    match /profiles/{uid} {
+      allow read: if verified() && resource.data.schoolId == mySchool() && resource.data.status == 'active';
+      allow write: if false;
+    }
+
+    match /qualifications/{id} {
+      allow read: if isOwner(resource.data.uid);
+      allow write: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow read: if verified() && request.auth.uid in resource.data.participants;
+      allow write: if false;
+
+      match /messages/{messageId} {
+        allow read: if verified()
+          && request.auth.uid in get(/databases/$(database)/documents/sessions/$(sessionId)).data.participants;
+        allow create: if verified()
+          && request.auth.uid in get(/databases/$(database)/documents/sessions/$(sessionId)).data.participants
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.status in ['accepted', 'completed']
+          && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

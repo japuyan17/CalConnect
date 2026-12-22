@@ -1,0 +1,7 @@
+/apps/mobile/            @your-org/frontend
+/apps/mobile/src/theme/  @your-org/design
+/services/api/           @your-org/backend
+/services/ai/            @your-org/ai-data
+/firebase/               @your-org/backend @your-org/pms
+/data/seed/              @your-org/ai-data
+/docs/                   @your-org/pms
