@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.expo/
+.emulator-data/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+.env.*
+!.env.example
+serviceAccount*.json
+*.log
+.DS_Store
+env.prod.yaml
+!.env.*.example

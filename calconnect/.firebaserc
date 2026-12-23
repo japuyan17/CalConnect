@@ -1,7 +1,0 @@
-{
-  "projects": {
-    "default": "calconnect-dev",
-    "dev": "calconnect-dev",
-    "prod": "calconnect-prod"
-  }
-}
