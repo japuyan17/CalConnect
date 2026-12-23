@@ -7,6 +7,6 @@
     "seed:local": "npm --workspace services/api run seed -- --emulator",
     "api": "npm --workspace services/api run dev",
     "mobile": "npm --workspace apps/mobile run start",
-    "test": "npm --workspace services/api test && cd services/ai && python -m pytest -q"
+    "test": "npm --workspace services/api test && cd services/ai && python3 -m pytest -q"
   }
 }
